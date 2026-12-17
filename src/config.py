@@ -8,7 +8,7 @@ NOMINATIM_URL = "https://nominatim.openstreetmap.org/search"
 OVERPASS_URL = "https://overpass.kumi.systems/api/interpreter"
 
 # --- Application Metadata ---
-APP_USER_AGENT = "GeoChatbot/1.0 (srinathreddychitteti@gmail.com)" 
+APP_USER_AGENT = "GeoChatbot/1.0 (+https://github.com/srinathreddychitteti/Geo-BI-Project)"
 
 # --- Overpass API Query Settings ---
 # Search radius in meters around the geocoded coordinates.
