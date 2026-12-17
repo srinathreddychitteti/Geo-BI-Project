@@ -47,3 +47,7 @@ htmlcov/
 
 # Ignore Windows specific files
 Thumbs.db
+# Virtual environments and tool caches
+.venv/
+venv/
+.pytest_cache/
