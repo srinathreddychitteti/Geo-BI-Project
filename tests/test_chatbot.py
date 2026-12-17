@@ -1,21 +1,22 @@
 import pytest
-from src.chatbot import generate_analysis
+from chatbot import generate_analysis
 
 def test_generate_analysis_with_valid_data(mocker):
     """Test that the chain is invoked correctly with valid data."""
     # Mock the chain's invoke method to avoid actual LLM calls
-    mock_chain = mocker.patch("src.chatbot.chain.invoke")
-    mock_chain.return_value = "Mocked AI analysis."
+    mock_chain = mocker.MagicMock()
+    mock_chain.invoke.return_value = "Mocked AI analysis."
+    mocker.patch("chatbot.get_chain", return_value=mock_chain)
 
     business_data = [{"name": "Test Cafe", "type": "cafe"}]
     result = generate_analysis(business_data, "cafe", "Testville")
     
     # Assert the mock was called and the result is what we expect
-    mock_chain.assert_called_once()
+    mock_chain.invoke.assert_called_once()
     assert result == "Mocked AI analysis."
 
     # Check if the business_data was formatted correctly for the prompt
-    call_args = mock_chain.call_args[0][0]
+    call_args = mock_chain.invoke.call_args[0][0]
     assert "- Name: Test Cafe, Type: cafe" in call_args["business_data"]
     assert call_args["business_type"] == "cafe"
     assert call_args["location"] == "Testville"

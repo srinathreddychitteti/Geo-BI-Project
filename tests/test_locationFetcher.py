@@ -1,6 +1,6 @@
 import pytest
 from unittest.mock import MagicMock
-from src.locationFetcher import geocode_location, get_business_data
+from locationFetcher import geocode_location, get_business_data
 
 # Test geocode_location function
 def test_geocode_location_success(mocker):
@@ -24,7 +24,7 @@ def test_geocode_location_no_results(mocker):
 # Test get_business_data function
 def test_get_business_data_success(mocker):
     """Test successful fetching of business data."""
-    mocker.patch("src.location_fetcher.geocode_location", return_value={"lat": "17.41", "lon": "78.43"})
+    mocker.patch("locationFetcher.geocode_location", return_value={"lat": "17.41", "lon": "78.43"})
     
     mock_overpass_response = MagicMock()
     mock_overpass_response.json.return_value = {
@@ -44,7 +44,16 @@ def test_get_business_data_success(mocker):
 
 def test_get_business_data_no_coords(mocker):
     """Test behavior when geocoding fails."""
-    mocker.patch("src.location_fetcher.geocode_location", return_value=None)
+    mocker.patch("locationFetcher.geocode_location", return_value=None)
     
     result = get_business_data("InvalidPlace", "restaurant")
     assert "Error: Could not find coordinates" in result
+
+
+def test_get_business_data_rejects_unsafe_type(mocker):
+    """Input with no usable characters is rejected before any API call."""
+    geocode = mocker.patch("locationFetcher.geocode_location")
+
+    result = get_business_data("Banjara Hills", '"]];')
+    assert result.startswith("Error:")
+    geocode.assert_not_called()
