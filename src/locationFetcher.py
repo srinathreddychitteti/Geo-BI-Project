@@ -1,6 +1,8 @@
-import requests
 import json
 import logging
+import re
+
+import requests
 from typing import Dict, List, Optional, Any, Union
 
 # Local application imports
@@ -50,6 +52,11 @@ def get_business_data(query: str, business_type: str) -> Union[List[Dict[str, An
         A list of dictionaries, each representing a business, or an error string
         if the operation fails.
     """
+    # Keep the value safe to embed in the Overpass regex filter.
+    business_type = re.sub(r"[^\w\s-]", "", business_type).strip()
+    if not business_type:
+        return "Error: Please enter a business type using letters, numbers, spaces or hyphens."
+
     coords = geocode_location(query)
     if not coords:
         return f"Error: Could not find coordinates for '{query}'. Please try a more specific location."
