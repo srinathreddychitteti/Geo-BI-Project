@@ -1,7 +1,7 @@
 import logging
 import os
 from dotenv import load_dotenv
-from typing import List, Dict, Any
+from typing import Any, Dict, List, Optional
 
 from langchain_core.prompts import PromptTemplate
 from langchain_huggingface import HuggingFaceEndpoint
@@ -11,6 +11,9 @@ from langchain_core.runnables import Runnable
 
 # Load environment variables from .env file
 load_dotenv()
+
+# Hugging Face model used for the analysis; override with HF_MODEL_ID in .env.
+DEFAULT_MODEL_ID = "mistralai/Mixtral-8x7B-Instruct-v0.1"
 
 def create_llm_chain() -> Runnable:
     """
@@ -24,7 +27,7 @@ def create_llm_chain() -> Runnable:
     """
     # Initialize the LLM endpoint from Hugging Face
     llm_endpoint = HuggingFaceEndpoint(
-        repo_id="mistralai/Mixtral-8x7B-Instruct-v0.1",
+        repo_id=os.getenv("HF_MODEL_ID") or DEFAULT_MODEL_ID,
         task="text-generation",
         temperature=0.7,
         huggingfacehub_api_token=os.getenv("HUGGINGFACEHUB_API_TOKEN"),
@@ -56,8 +59,19 @@ def create_llm_chain() -> Runnable:
     # Chain the components together using the LangChain Expression Language (LCEL)
     return prompt | llm | StrOutputParser()
 
-# Initialize the chain once when the module is loaded
-chain = create_llm_chain()
+_chain: Optional[Runnable] = None
+
+
+def get_chain() -> Runnable:
+    """Return the LLM chain, creating it on first use.
+
+    Building it lazily means the module can be imported (e.g. by tests or the
+    UI) without a Hugging Face token or network access.
+    """
+    global _chain
+    if _chain is None:
+        _chain = create_llm_chain()
+    return _chain
 
 def generate_analysis(business_data: List[Dict[str, Any]], business_type: str, location: str) -> str:
     """
@@ -79,7 +93,7 @@ def generate_analysis(business_data: List[Dict[str, Any]], business_type: str, l
     
     # Invoke the LLM chain with the formatted data
     try:
-        result = chain.invoke({
+        result = get_chain().invoke({
             "business_data": data_string,
             "business_type": business_type,
             "location": location
